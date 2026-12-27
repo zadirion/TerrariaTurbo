@@ -1,5 +1,7 @@
 using System;
 using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using Terraria;
 
 namespace TerrariaTurbo.Diagnostics
@@ -10,6 +12,12 @@ namespace TerrariaTurbo.Diagnostics
     /// </summary>
     public static class PerfLog
     {
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr window, out int processId);
+
         private const double WindowSeconds = 30;
 
         private static readonly double[] _frameMs = new double[(int)WindowSeconds * 500];
@@ -19,16 +27,35 @@ namespace TerrariaTurbo.Diagnostics
         private static int _gcAtStart;
         private static TimeSpan _cpuAtStart;
         private static Process _process;
+        private static int _processId;
 
         public static void Enable()
         {
             _process = Process.GetCurrentProcess();
-            Main.OnPostDraw += _ => OnFrame();
+            _processId = _process.Id;
+
+            // Main.OnPostDraw is an Action<GameTime>. GameTime lives in Microsoft.Xna.Framework.Game.dll, which the
+            // build cannot always find, so attach by reflection instead of naming the type.
+            EventInfo postDraw = typeof(Main).GetEvent("OnPostDraw", BindingFlags.Public | BindingFlags.Static);
+            if (postDraw == null)
+            {
+                Console.WriteLine("[TerrariaTurbo] Warning: Main.OnPostDraw not found; --perf-log is unavailable.");
+                return;
+            }
+            MethodInfo handler = typeof(PerfLog).GetMethod(nameof(OnFrame), BindingFlags.NonPublic | BindingFlags.Static);
+            postDraw.AddEventHandler(null, Delegate.CreateDelegate(postDraw.EventHandlerType, handler));
+            Console.WriteLine($"[TerrariaTurbo] Performance log on: one [Perf] line per {WindowSeconds:F0}s of play.");
         }
 
-        private static void OnFrame()
+        private static bool GameHasFocus()
         {
-            if (Main.gameMenu || !Main.instance.IsActive)
+            GetWindowThreadProcessId(GetForegroundWindow(), out int processId);
+            return processId == _processId;
+        }
+
+        private static void OnFrame(object gameTime)
+        {
+            if (Main.gameMenu || !GameHasFocus())
             {
                 _lastTimestamp = 0;
                 return;
