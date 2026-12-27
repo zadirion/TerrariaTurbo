@@ -65,6 +65,7 @@ namespace TerrariaTurbo
             PreloadNativeDll(Path.Combine(terrariaDir, "d3dx9_41.dll"));
             PreloadNativeDll(Path.Combine(terrariaDir, "X3DAudio1_7.dll"));
 
+            SetXnaContentRoot(terrariaDir);
             PresetSavePath(gameArgs);
 
             var harmony = new Harmony("com.terrariaturbo.patches");
@@ -100,6 +101,23 @@ namespace TerrariaTurbo
                 CraftingAndChestsPatch.Apply(harmony);
                 Console.WriteLine("[TerrariaTurbo] [+] Recipe.UpdateRecipeList + NearbyChests + NewCraftingUI patch applied.");
             }
+        }
+
+        /// <summary>
+        /// XNA resolves "Content\..." against the folder of the running .exe, which here is TerrariaTurbo's
+        /// build folder. It caches that folder in TitleLocation._titleLocation, so fill the cache first.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void SetXnaContentRoot(string terrariaDir)
+        {
+            FieldInfo field = typeof(Microsoft.Xna.Framework.Vector2).Assembly
+                .GetType("Microsoft.Xna.Framework.TitleLocation", true)
+                .GetField("_titleLocation", BindingFlags.NonPublic | BindingFlags.Static);
+            if (field == null)
+                throw new MissingFieldException("Microsoft.Xna.Framework.TitleLocation", "_titleLocation");
+
+            field.SetValue(null, terrariaDir);
+            Console.WriteLine($"[TerrariaTurbo] Content root: '{terrariaDir}'");
         }
 
         /// <summary>
