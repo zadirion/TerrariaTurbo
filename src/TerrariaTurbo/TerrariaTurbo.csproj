@@ -9,13 +9,7 @@
     <Nullable>disable</Nullable>
     <TerrariaDir Condition="'$(TerrariaDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Terraria</TerrariaDir>
     <XnaDir Condition="'$(XnaDir)' == ''">C:\Windows\Microsoft.NET\assembly\GAC_32\Microsoft.Xna.Framework\v4.0_4.0.0.0__842cf8be1de50553</XnaDir>
-    <ExtractedReLogic>$(MSBuildProjectDirectory)\obj\ReLogic.dll</ExtractedReLogic>
   </PropertyGroup>
-
-  <Target Name="ExtractReLogicFromTerraria" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(ExtractedReLogic)')">
-    <MakeDir Directories="$(MSBuildProjectDirectory)\obj" />
-    <Exec Command="powershell -NoProfile -Command "$asm = [System.Reflection.Assembly]::ReflectionOnlyLoadFrom('$(TerrariaDir)\Terraria.exe'); $s = $asm.GetManifestResourceStream('Terraria.Libraries.ReLogic.ReLogic.dll'); $fs = [System.IO.File]::Create('$(ExtractedReLogic)'); $s.CopyTo($fs); $fs.Dispose(); $s.Dispose()"" />
-  </Target>
 
   <ItemGroup>
     <PackageReference Include="Lib.Harmony" Version="2.3.3" />
@@ -25,10 +19,6 @@
   <ItemGroup>
     <Reference Include="Terraria">
       <HintPath>$(TerrariaDir)\Terraria.exe</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="ReLogic" Condition="Exists('$(ExtractedReLogic)')">
-      <HintPath>$(ExtractedReLogic)</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Microsoft.Xna.Framework">
