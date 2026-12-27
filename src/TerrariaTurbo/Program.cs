@@ -73,7 +73,7 @@ namespace TerrariaTurbo
             if (config.SpreadCores)
                 CpuAffinity.Enable();
             if (config.PerfLog)
-                PerfLog.Enable();
+                PerfLog.Enable(args);
 
             Console.WriteLine("[TerrariaTurbo] All enabled Harmony patches active. Launching Terraria...");
 
@@ -105,6 +105,8 @@ namespace TerrariaTurbo
                 CraftingAndChestsPatch.Apply(harmony);
                 Console.WriteLine("[TerrariaTurbo] [+] Recipe.UpdateRecipeList + NearbyChests + NewCraftingUI patch applied.");
             }
+            if (!config.VSync)
+                VSyncPatch.Apply(harmony);
         }
 
         /// <summary>

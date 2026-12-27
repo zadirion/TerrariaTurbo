@@ -8,7 +8,8 @@ namespace TerrariaTurbo
         public bool EnableLightingPipeline { get; set; } = true;
         public bool EnableCraftingAndChests { get; set; } = true;
         public bool SpreadCores { get; set; } = false;
-        public bool PerfLog { get; set; } = false;
+        public bool PerfLog { get; set; } = true;
+        public bool VSync { get; set; } = false;
         public bool Verbose { get; set; } = false;
         public string TerrariaDir { get; set; }
 
@@ -35,6 +36,10 @@ namespace TerrariaTurbo
                     cfg.SpreadCores = true;
                 else if (string.Equals(a, "--perf-log", StringComparison.OrdinalIgnoreCase))
                     cfg.PerfLog = true;
+                else if (string.Equals(a, "--no-perf-log", StringComparison.OrdinalIgnoreCase))
+                    cfg.PerfLog = false;
+                else if (string.Equals(a, "--vsync", StringComparison.OrdinalIgnoreCase))
+                    cfg.VSync = true;
                 else if (string.Equals(a, "--verbose", StringComparison.OrdinalIgnoreCase))
                     cfg.Verbose = true;
                 else if (a.StartsWith("--terraria-dir=", StringComparison.OrdinalIgnoreCase))
