@@ -92,11 +92,12 @@ namespace TerrariaTurbo
                 LightingPipelinePatch.Apply(harmony);
                 Console.WriteLine("[TerrariaTurbo] [+] LightMap + TileLightScanner unsafe/zero-closure patch applied.");
             }
-            if (config.EnableCraftingAndChests)
-            {
-                CraftingAndChestsPatch.Apply(harmony);
-                Console.WriteLine("[TerrariaTurbo] [+] Recipe.UpdateRecipeList + NearbyChests + NewCraftingUI patch applied.");
-            }
+            // CraftingAndChestsPatch temporarily disabled (file not yet present in this fork)
+            // if (config.EnableCraftingAndChests)
+            // {
+            //     CraftingAndChestsPatch.Apply(harmony);
+            //     Console.WriteLine("[TerrariaTurbo] [+] Recipe.UpdateRecipeList + NearbyChests + NewCraftingUI patch applied.");
+            // }
         }
 
         private static void LaunchTerraria(string[] gameArgs)
