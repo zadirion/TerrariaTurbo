@@ -33,6 +33,23 @@ namespace TerrariaTurbo
             Console.WriteLine($"[TerrariaTurbo] Terraria directory: {terrariaDir}");
             Environment.CurrentDirectory = terrariaDir;
 
+            // Force paths Terraria.Main's static constructor often expects
+            try
+            {
+                string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                if (!string.IsNullOrEmpty(docs))
+                {
+                    string terrariaSave = Path.Combine(docs, "My Games", "Terraria");
+                    Directory.CreateDirectory(terrariaSave);
+                }
+                AppDomain.CurrentDomain.SetData("APPBASE", terrariaDir);
+                AppDomain.CurrentDomain.SetData("APP_CONFIG_FILE", Path.Combine(terrariaDir, "Terraria.exe.config"));
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("[TerrariaTurbo] Warning setting paths: " + ex.Message);
+            }
+
             TerrariaAssemblyResolver.Register(terrariaDir);
 
             // Force-load embedded ReLogic so AccessTools can see FastParallel etc.
