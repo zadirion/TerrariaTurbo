@@ -70,6 +70,10 @@ namespace TerrariaTurbo
 
             var harmony = new Harmony("com.terrariaturbo.patches");
             ApplyPatches(harmony, config);
+            if (config.SpreadCores)
+                CpuAffinity.Enable();
+            if (config.PerfLog)
+                PerfLog.Enable();
 
             Console.WriteLine("[TerrariaTurbo] All enabled Harmony patches active. Launching Terraria...");
 
