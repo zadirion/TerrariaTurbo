@@ -9,6 +9,7 @@
     <Nullable>disable</Nullable>
     <TerrariaDir Condition="'$(TerrariaDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Terraria</TerrariaDir>
     <XnaDir Condition="'$(XnaDir)' == ''">C:\Windows\Microsoft.NET\assembly\GAC_32\Microsoft.Xna.Framework\v4.0_4.0.0.0__842cf8be1de50553</XnaDir>
+    <ReLogicDll Condition="'$(ReLogicDll)' == ''">$(MSBuildProjectDirectory)\obj\ReLogic.dll</ReLogicDll>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,6 +20,10 @@
   <ItemGroup>
     <Reference Include="Terraria">
       <HintPath>$(TerrariaDir)\Terraria.exe</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="ReLogic" Condition="Exists('$(ReLogicDll)')">
+      <HintPath>$(ReLogicDll)</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Microsoft.Xna.Framework">
