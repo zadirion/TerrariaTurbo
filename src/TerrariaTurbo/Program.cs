@@ -33,17 +33,32 @@ namespace TerrariaTurbo
             Console.WriteLine($"[TerrariaTurbo] Terraria directory: {terrariaDir}");
             Environment.CurrentDirectory = terrariaDir;
 
-            // Force paths Terraria.Main's static constructor often expects
+            // Diagnostics + force common paths Terraria.Main cctor expects
             try
             {
                 string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                string personal = Environment.GetFolderPath(Environment.SpecialFolder.Personal);
+                string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+                Console.WriteLine($"[TerrariaTurbo] MyDocuments = '{docs}'");
+                Console.WriteLine($"[TerrariaTurbo] Personal    = '{personal}'");
+                Console.WriteLine($"[TerrariaTurbo] AppData     = '{appData}'");
+                Console.WriteLine($"[TerrariaTurbo] CurrentDir  = '{Environment.CurrentDirectory}'");
+                Console.WriteLine($"[TerrariaTurbo] BaseDir     = '{AppDomain.CurrentDomain.BaseDirectory}'");
+
                 if (!string.IsNullOrEmpty(docs))
                 {
                     string terrariaSave = Path.Combine(docs, "My Games", "Terraria");
                     Directory.CreateDirectory(terrariaSave);
+                    Environment.SetEnvironmentVariable("TERRARIA_SAVE_PATH", terrariaSave);
                 }
+
                 AppDomain.CurrentDomain.SetData("APPBASE", terrariaDir);
-                AppDomain.CurrentDomain.SetData("APP_CONFIG_FILE", Path.Combine(terrariaDir, "Terraria.exe.config"));
+                string configPath = Path.Combine(terrariaDir, "Terraria.exe.config");
+                if (File.Exists(configPath))
+                    AppDomain.CurrentDomain.SetData("APP_CONFIG_FILE", configPath);
+
+                // Some builds look at the process main module path
+                Environment.SetEnvironmentVariable("TERRARIA_DIR", terrariaDir);
             }
             catch (Exception ex)
             {
