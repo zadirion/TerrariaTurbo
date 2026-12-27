@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using HarmonyLib;
 using Microsoft.Win32;
+using ReLogic.OS;
 using TerrariaTurbo.Diagnostics;
 using TerrariaTurbo.Patches;
 
@@ -32,38 +33,6 @@ namespace TerrariaTurbo
 
             Console.WriteLine($"[TerrariaTurbo] Terraria directory: {terrariaDir}");
             Environment.CurrentDirectory = terrariaDir;
-
-            // Diagnostics + force common paths Terraria.Main cctor expects
-            try
-            {
-                string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-                string personal = Environment.GetFolderPath(Environment.SpecialFolder.Personal);
-                string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-                Console.WriteLine($"[TerrariaTurbo] MyDocuments = '{docs}'");
-                Console.WriteLine($"[TerrariaTurbo] Personal    = '{personal}'");
-                Console.WriteLine($"[TerrariaTurbo] AppData     = '{appData}'");
-                Console.WriteLine($"[TerrariaTurbo] CurrentDir  = '{Environment.CurrentDirectory}'");
-                Console.WriteLine($"[TerrariaTurbo] BaseDir     = '{AppDomain.CurrentDomain.BaseDirectory}'");
-
-                if (!string.IsNullOrEmpty(docs))
-                {
-                    string terrariaSave = Path.Combine(docs, "My Games", "Terraria");
-                    Directory.CreateDirectory(terrariaSave);
-                    Environment.SetEnvironmentVariable("TERRARIA_SAVE_PATH", terrariaSave);
-                }
-
-                AppDomain.CurrentDomain.SetData("APPBASE", terrariaDir);
-                string configPath = Path.Combine(terrariaDir, "Terraria.exe.config");
-                if (File.Exists(configPath))
-                    AppDomain.CurrentDomain.SetData("APP_CONFIG_FILE", configPath);
-
-                // Some builds look at the process main module path
-                Environment.SetEnvironmentVariable("TERRARIA_DIR", terrariaDir);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("[TerrariaTurbo] Warning setting paths: " + ex.Message);
-            }
 
             TerrariaAssemblyResolver.Register(terrariaDir);
 
@@ -95,6 +64,8 @@ namespace TerrariaTurbo
             PreloadNativeDll(Path.Combine(terrariaDir, "msvcp100.dll"));
             PreloadNativeDll(Path.Combine(terrariaDir, "d3dx9_41.dll"));
             PreloadNativeDll(Path.Combine(terrariaDir, "X3DAudio1_7.dll"));
+
+            PresetSavePath(gameArgs);
 
             var harmony = new Harmony("com.terrariaturbo.patches");
             ApplyPatches(harmony, config);
@@ -129,6 +100,22 @@ namespace TerrariaTurbo
                 CraftingAndChestsPatch.Apply(harmony);
                 Console.WriteLine("[TerrariaTurbo] [+] Recipe.UpdateRecipeList + NearbyChests + NewCraftingUI patch applied.");
             }
+        }
+
+        /// <summary>
+        /// Terraria.Main's static constructor builds paths from Program.SavePath, which is normally set by
+        /// LaunchGame. Patching can run that constructor before LaunchGame does, so set the same value first.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void PresetSavePath(string[] gameArgs)
+        {
+            // Same two calls LaunchGame makes; it assigns SavePath again itself later.
+            var launchParameters = global::Terraria.Utils.ParseArguements(gameArgs);
+            if (!launchParameters.TryGetValue("-savedirectory", out string savePath))
+                savePath = Platform.Get<IPathService>().GetStoragePath("Terraria");
+
+            global::Terraria.Program.SavePath = savePath;
+            Console.WriteLine($"[TerrariaTurbo] Save path: '{savePath}'");
         }
 
         private static void LaunchTerraria(string[] gameArgs)
